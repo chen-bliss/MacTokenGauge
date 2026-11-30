@@ -200,6 +200,15 @@ final class DataTests: XCTestCase {
         XCTAssertTrue(text.contains("quotaWindowCount"))
     }
 
+    func testCursorMacSafeStorageDecodesVersionedRecord() throws {
+        let payload = "djEwoKC7vNRT4TN9oiQQNHHK4zuVRblBTH7YxBJQ+gzgF1jw9P+A8yHpSvsxldzMONqaUA2ptO+OtDDy4FnpxKb3Ug=="
+        let cipher = try XCTUnwrap(CursorSafeStorageFormat.ciphertext(in: "cursor-safe-storage:v1:" + payload))
+        let token = CursorSafeStorageFormat.decrypt(cipher, password: Data("fixture-password".utf8))
+        XCTAssertEqual(token, "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyX3Rlc3QifQ.fixture")
+        XCTAssertNil(CursorSafeStorageFormat.decrypt(cipher, password: Data("wrong-password".utf8)))
+        XCTAssertNil(CursorSafeStorageFormat.ciphertext(in: "cursor-safe-storage:v2:" + payload))
+    }
+
     func testCursorEncryptedStorageUsesKeychainToken() throws {
         let token = try XCTUnwrap(CursorAuthReader.resolveAccessToken(
             stored: "cursor-safe-storage:v1:ciphertext",
