@@ -1,9 +1,11 @@
+import CommonCrypto
 import Foundation
+import LocalAuthentication
 import Security
 
 enum CursorAccountLoader {
-    static func load() async -> ProviderAccount {
-        switch CursorAuthReader.load() {
+    static func load(allowKeychainPrompt: Bool = false) async -> ProviderAccount {
+        switch await CursorAuthReader.load(allowKeychainPrompt: allowKeychainPrompt) {
         case .missing:
             return account(status: L10n.s(.cursorNoLogin))
         case .encryptedUnreadable:
@@ -100,10 +102,14 @@ enum CursorAuthReader {
 
     static let encryptedPrefix = "cursor-safe-storage:"
 
-    static func load() -> LoadResult {
+    static func load(allowKeychainPrompt: Bool) async -> LoadResult {
         let values = databaseValues()
         let stored = values?["cursorAuth/accessToken"]
-        let keychain = needsKeychain(stored) ? keychainToken() : nil
+        var keychain: String?
+        if let stored = usable(stored), stored.hasPrefix(encryptedPrefix) {
+            keychain = await CursorSafeStorage.shared.accessToken(stored, allowPrompt: allowKeychainPrompt)
+        }
+        if keychain == nil, needsKeychain(stored) { keychain = keychainToken() }
         switch resolveAccessToken(stored: stored, keychainToken: keychain) {
         case .failure(.missing):
             return .missing
@@ -120,8 +126,7 @@ enum CursorAuthReader {
         }
     }
 
-    /// Plaintext database tokens stay local. Cursor now writes `cursor-safe-storage:` ciphertext into
-    /// `state.vscdb` and keeps the session JWT in the login keychain.
+    /// A read from the Keychain may supply either the decrypted token or a legacy session entry.
     static func resolveAccessToken(stored: String?, keychainToken: String?) -> Result<String, TokenFailure> {
         if let storedValue = usable(stored) {
             if storedValue.hasPrefix(encryptedPrefix) {
@@ -227,6 +232,84 @@ enum CursorAuthReader {
         guard process.terminationStatus == 0 else { return nil }
         let data = output.fileHandleForReading.readDataToEndOfFile()
         return String(decoding: data, as: UTF8.self)
+    }
+}
+
+/// Reads Cursor's macOS Electron storage through the system Keychain permission check.
+private actor CursorSafeStorage {
+    static let shared = CursorSafeStorage()
+    private var cached: (record: String, token: String)?
+
+    func accessToken(_ record: String, allowPrompt: Bool) -> String? {
+        if let cached, cached.record == record { return cached.token }
+        cached = nil
+        guard let cipher = CursorSafeStorageFormat.ciphertext(in: record),
+              let password = keychainPassword(allowPrompt: allowPrompt),
+              let token = CursorSafeStorageFormat.decrypt(cipher, password: password) else { return nil }
+        cached = (record, token)
+        return token
+    }
+
+    private func keychainPassword(allowPrompt: Bool) -> Data? {
+        let context = LAContext()
+        context.interactionNotAllowed = !allowPrompt
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "Cursor Safe Storage",
+            kSecAttrAccount as String: "Cursor Key",
+            kSecUseAuthenticationContext as String: context,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess else { return nil }
+        return item as? Data
+    }
+}
+
+enum CursorSafeStorageFormat {
+    static func ciphertext(in record: String) -> Data? {
+        let envelope = CursorAuthReader.encryptedPrefix + "v1:"
+        let header = Data("v10".utf8)
+        guard record.hasPrefix(envelope),
+              let bytes = Data(base64Encoded: String(record.dropFirst(envelope.count))),
+              bytes.starts(with: header) else { return nil }
+        let ciphertext = bytes.dropFirst(header.count)
+        guard !ciphertext.isEmpty, ciphertext.count.isMultiple(of: kCCBlockSizeAES128) else { return nil }
+        return ciphertext
+    }
+
+    static func decrypt(_ ciphertext: Data, password: Data) -> String? {
+        guard !password.isEmpty else { return nil }
+        // Chromium's macOS v10 storage format uses PBKDF2 and AES-128-CBC.
+        let salt = Array("saltysalt".utf8)
+        let iv = [UInt8](repeating: 0x20, count: kCCBlockSizeAES128)
+        var key = [UInt8](repeating: 0, count: kCCKeySizeAES128)
+        let keySize = key.count
+        let derivation = password.withUnsafeBytes { bytes in
+            CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), bytes.bindMemory(to: CChar.self).baseAddress,
+                                  bytes.count, salt, salt.count, CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA1),
+                                  1003, &key, keySize)
+        }
+        guard derivation == kCCSuccess else { return nil }
+        let outputSize = ciphertext.count + kCCBlockSizeAES128
+        var plaintext = Data(count: outputSize)
+        var length = 0
+        let result = ciphertext.withUnsafeBytes { input in
+            plaintext.withUnsafeMutableBytes { output in
+                CCCrypt(CCOperation(kCCDecrypt), CCAlgorithm(kCCAlgorithmAES), CCOptions(kCCOptionPKCS7Padding),
+                        key, keySize, iv, input.baseAddress, input.count, output.baseAddress, outputSize, &length)
+            }
+        }
+        guard result == kCCSuccess, let token = String(data: plaintext.prefix(length), encoding: .utf8) else {
+            return nil
+        }
+        let parts = token.split(separator: ".", omittingEmptySubsequences: false)
+        let base64URL = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".utf8)
+        guard parts.count == 3, parts.allSatisfy({ !$0.isEmpty && $0.utf8.allSatisfy(base64URL.contains) }) else {
+            return nil
+        }
+        return token
     }
 }
 

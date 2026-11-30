@@ -68,7 +68,7 @@ final class UsageMonitor: ObservableObject {
     }
 
     private let defaults: UserDefaults
-    private let providerLoader: @Sendable (String) async -> ProviderAccount
+    private let providerLoader: (@Sendable (String) async -> ProviderAccount)?
     private var reloadGeneration = 0
     private var started = false
     private var clockTimer: Timer?
@@ -85,7 +85,7 @@ final class UsageMonitor: ObservableObject {
     private var lastWakeRefresh = Date.distantPast
 
     init(defaults: UserDefaults = .standard,
-         providerLoader: @escaping @Sendable (String) async -> ProviderAccount = { await UsageMonitor.loadProvider($0) }) {
+         providerLoader: (@Sendable (String) async -> ProviderAccount)? = nil) {
         self.defaults = defaults
         self.providerLoader = providerLoader
         onboardingComplete = defaults.object(forKey: "onboardingComplete") as? Bool ?? (defaults.object(forKey: Keys.refreshMinutes) != nil)
@@ -258,10 +258,10 @@ final class UsageMonitor: ObservableObject {
         }
     }
 
-    nonisolated private static func loadProvider(_ id: String) async -> ProviderAccount {
+    nonisolated private static func loadProvider(_ id: String, allowKeychainPrompt: Bool) async -> ProviderAccount {
         switch id {
         case "chatgpt": return await ChatGPTAccountLoader.load(includeLive: true)
-        case "cursor": return await CursorAccountLoader.load()
+        case "cursor": return await CursorAccountLoader.load(allowKeychainPrompt: allowKeychainPrompt)
         default: return await ClaudeAccountLoader.load()
         }
     }
@@ -426,7 +426,12 @@ final class UsageMonitor: ObservableObject {
         }
         let loader = providerLoader
         await withTaskGroup(of: ProviderAccount.self) { group in
-            for id in ids { group.addTask { await loader(id) } }
+            for id in ids {
+                group.addTask {
+                    if let loader { return await loader(id) }
+                    return await Self.loadProvider(id, allowKeychainPrompt: userInitiated)
+                }
+            }
             for await fresh in group {
                 guard !Task.isCancelled, generation == reloadGeneration, isEnabled(fresh.id) else { continue }
                 let previous = accounts.first { $0.id == fresh.id }

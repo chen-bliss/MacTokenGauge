@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.6 (2026-11-30)
+
+- Restore Cursor usage on macOS when Cursor stores its session with Cursor Safe Storage. Manually refresh and approve the macOS Keychain request if prompted.
+- Keep support for legacy Cursor credential storage and preserve independent refreshes for other providers.
+
 ## 1.4.5 (2026-11-01)
 
 - Show when the soonest ChatGPT reset card expires. The text turns orange within seven days and red within 48 hours.
