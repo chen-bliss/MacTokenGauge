@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 (2026-12-31)
+
+- Allow dragging provider rows (or using up/down buttons) in Settings to customize the display order of AI services in the popover panel, persisted across launches without triggering network refreshes.
+
 ## 1.5.0 (2026-12-31)
 
 - Add Google AI quota support (displayed as `Google AI` in the panel and `Gemini` in the menu bar).

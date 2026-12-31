@@ -87,7 +87,7 @@ enum LKey: String {
     case googleHTTP, googleTemporary, googleOffline, googleTimeout, googleUnreachable, googleEmpty, googleNoQuota
     case checkingUpdates, updateAvailable, upToDate, updateCheckFailed, openRelease
     case pausedUpdates, staleReading, unavailable, lastAttempt, formatChanged, cursorConflict
-    case providerHelp, loginHelp, diagnostics, diagnosticsHelp, welcomeTitle, welcomeHelp, getStarted, releases
+    case providerHelp, dragToReorder, loginHelp, diagnostics, diagnosticsHelp, welcomeTitle, welcomeHelp, getStarted, releases
     case listSep, pair
 }
 
@@ -214,7 +214,8 @@ private let en: [LKey: String] = [
     .lastAttempt: "Last attempt: %@",
     .formatChanged: "The usage response format has changed. See login help or report a compatibility issue.",
     .cursorConflict: "Cursor's message disagrees with the numeric budget. The numeric fields are shown.",
-    .providerHelp: "Enable each service separately. Paused services keep their last reading in the panel and are hidden from menu bar quota indicators. Manual refresh also respects these switches.",
+    .providerHelp: "Enable each service separately, and drag rows (or use the arrows) to change the order in the panel. Paused services keep their last reading in the panel and are hidden from menu bar quota indicators. Manual refresh also respects these switches.",
+    .dragToReorder: "Drag to reorder",
     .loginHelp: "Login help",
     .diagnostics: "Export diagnostics…",
     .diagnosticsHelp: "Exports service states, times and window counts. No tokens, account identifiers, emails, conversation contents or usage values are included.",
@@ -423,7 +424,8 @@ private let zh: [LKey: String] = [
     .lastAttempt: "最后尝试：%@",
     .formatChanged: "用量接口格式发生变化。请查看登录帮助，或反馈兼容问题。",
     .cursorConflict: "Cursor 文案与结构化金额不一致，当前采用结构化数字。",
-    .providerHelp: "分别启用你使用的服务。暂停后，弹窗保留最后读数，菜单栏隐藏该服务的额度指示。手动刷新也遵循这些开关。",
+    .providerHelp: "分别启用你使用的服务，拖动行（或点击上下箭头）可调整面板中的显示顺序。暂停后，弹窗保留最后读数，菜单栏隐藏该服务的额度指示。手动刷新也遵循这些开关。",
+    .dragToReorder: "拖动以调整顺序",
     .loginHelp: "登录帮助",
     .diagnostics: "导出诊断信息……",
     .diagnosticsHelp: "仅导出服务状态、时间和窗口数量，不含令牌、账户标识、邮箱、对话内容或用量数值。",
@@ -632,7 +634,8 @@ private let fr: [LKey: String] = [
     .lastAttempt: "Dernière tentative : %@",
     .formatChanged: "Le format de la réponse a changé. Consultez l’aide à la connexion ou signalez un problème de compatibilité.",
     .cursorConflict: "Le message de Cursor diffère du budget numérique. Les valeurs numériques sont affichées.",
-    .providerHelp: "Activez chaque service séparément. Les services suspendus conservent leur dernier relevé dans le panneau et disparaissent des indicateurs de quota de la barre des menus. L’actualisation manuelle respecte aussi ces choix.",
+    .providerHelp: "Activez chaque service séparément et faites glisser les lignes (ou utilisez les flèches) pour modifier l’ordre dans le panneau. Les services suspendus conservent leur dernier relevé dans le panneau et disparaissent des indicateurs de quota de la barre des menus. L’actualisation manuelle respecte aussi ces choix.",
+    .dragToReorder: "Faire glisser pour réorganiser",
     .loginHelp: "Aide à la connexion",
     .diagnostics: "Exporter les diagnostics…",
     .diagnosticsHelp: "Exporte les états, les heures et le nombre de fenêtres. Aucun jeton, identifiant de compte, e-mail, contenu de conversation ou valeur d’utilisation n’est inclus.",
@@ -841,7 +844,8 @@ private let es: [LKey: String] = [
     .lastAttempt: "Último intento: %@",
     .formatChanged: "El formato de la respuesta ha cambiado. Consulta la ayuda de inicio de sesión o informa del problema de compatibilidad.",
     .cursorConflict: "El mensaje de Cursor difiere del presupuesto numérico. Se muestran los campos numéricos.",
-    .providerHelp: "Activa cada servicio por separado. Los servicios pausados conservan su última lectura en el panel y se ocultan en los indicadores de cuota de la barra de menús. La actualización manual también respeta estos ajustes.",
+    .providerHelp: "Activa cada servicio por separado y arrastra las filas (o usa las flechas) para cambiar el orden en el panel. Los servicios pausados conservan su última lectura en el panel y se ocultan en los indicadores de cuota de la barra de menús. La actualización manual también respeta estos ajustes.",
+    .dragToReorder: "Arrastra para reordenar",
     .loginHelp: "Ayuda para iniciar sesión",
     .diagnostics: "Exportar diagnóstico…",
     .diagnosticsHelp: "Exporta estados, horas y cantidades de ventanas. No incluye tokens, identificadores de cuenta, correos, conversaciones ni valores de uso.",
@@ -1050,7 +1054,8 @@ private let ru: [LKey: String] = [
     .lastAttempt: "Последняя попытка: %@",
     .formatChanged: "Формат ответа изменился. Посмотрите справку по входу или сообщите о проблеме совместимости.",
     .cursorConflict: "Текст Cursor расходится с числовыми данными бюджета. Показаны числовые данные.",
-    .providerHelp: "Включайте сервисы отдельно. Приостановленные сервисы сохраняют последнее значение в панели и скрываются из индикаторов квоты в строке меню. Ручное обновление также учитывает эти переключатели.",
+    .providerHelp: "Включайте сервисы отдельно и перетаскивайте строки (или используйте стрелки), чтобы изменить порядок в панели. Приостановленные сервисы сохраняют последнее значение в панели и скрываются из индикаторов квоты в строке меню. Ручное обновление также учитывает эти переключатели.",
+    .dragToReorder: "Перетащите для изменения порядка",
     .loginHelp: "Помощь со входом",
     .diagnostics: "Экспорт диагностики…",
     .diagnosticsHelp: "Экспортируются состояния, время и количество окон. Токены, идентификаторы аккаунтов, почта, разговоры и значения использования не включаются.",
@@ -1259,7 +1264,8 @@ private let ar: [LKey: String] = [
     .lastAttempt: "آخر محاولة: %@",
     .formatChanged: "تغير تنسيق استجابة الاستخدام. راجع مساعدة تسجيل الدخول أو أبلغ عن مشكلة التوافق.",
     .cursorConflict: "تختلف رسالة Cursor عن بيانات الميزانية الرقمية. تُعرض البيانات الرقمية.",
-    .providerHelp: "فعّل كل خدمة على حدة. تحتفظ الخدمات المتوقفة بآخر قراءة في اللوحة وتُخفى من مؤشرات الحصة في شريط القوائم. يحترم التحديث اليدوي هذه الخيارات أيضًا.",
+    .providerHelp: "فعّل كل خدمة على حدة، واسحب الصفوف (أو استخدم الأسهم) لتغيير ترتيب العرض في اللوحة. تحتفظ الخدمات المتوقفة بآخر قراءة في اللوحة وتُخفى من مؤشرات الحصة في شريط القوائم. يحترم التحديث اليدوي هذه الخيارات أيضًا.",
+    .dragToReorder: "اسحب لإعادة الترتيب",
     .loginHelp: "مساعدة تسجيل الدخول",
     .diagnostics: "تصدير معلومات التشخيص…",
     .diagnosticsHelp: "يُصدّر حالات الخدمات والأوقات وعدد النوافذ فقط، دون رموز الدخول أو معرفات الحسابات أو البريد أو المحادثات أو قيم الاستخدام.",

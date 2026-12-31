@@ -223,6 +223,45 @@ final class LogAndSchedulingTests: XCTestCase {
         XCTAssertFalse(UsageMonitor.wantsUsageAlert(remaining: 15, threshold: 20, hasAmountDetail: true, alreadyAlerted: false))
         XCTAssertFalse(UsageMonitor.wantsUsageAlert(remaining: 15, threshold: 20, hasAmountDetail: false, alreadyAlerted: true))
     }
+
+    @MainActor func testProviderReorderingPersistsUpdatesAccountsAndNeverFetches() async {
+        let storage = defaults()
+        let calls = RequestRecorder()
+        let monitor = UsageMonitor(defaults: storage, providerLoader: { id in
+            await calls.record(id)
+            return self.account(id)
+        })
+        XCTAssertEqual(monitor.providerOrder, ["chatgpt", "cursor", "claude", "google"])
+        XCTAssertEqual(monitor.accounts.map(\.id), ["chatgpt", "cursor", "claude", "google"])
+
+        monitor.moveProvider(from: "google", to: "chatgpt")
+        XCTAssertEqual(monitor.providerOrder, ["google", "chatgpt", "cursor", "claude"])
+        XCTAssertEqual(monitor.accounts.map(\.id), ["google", "chatgpt", "cursor", "claude"])
+
+        monitor.moveProvider(from: "google", to: "cursor")
+        XCTAssertEqual(monitor.providerOrder, ["chatgpt", "cursor", "google", "claude"])
+        XCTAssertEqual(monitor.accounts.map(\.id), ["chatgpt", "cursor", "google", "claude"])
+
+        monitor.moveProvider("claude", direction: -1)
+        XCTAssertEqual(monitor.providerOrder, ["chatgpt", "cursor", "claude", "google"])
+        monitor.moveProvider("google", direction: -1)
+        XCTAssertEqual(monitor.providerOrder, ["chatgpt", "cursor", "google", "claude"])
+
+        await Task.yield()
+        let recorded = await calls.items
+        XCTAssertTrue(recorded.isEmpty)
+        monitor.stop()
+
+        let reloaded = UsageMonitor(defaults: storage, providerLoader: { self.account($0) })
+        XCTAssertEqual(reloaded.providerOrder, ["chatgpt", "cursor", "google", "claude"])
+        XCTAssertEqual(reloaded.accounts.map(\.id), ["chatgpt", "cursor", "google", "claude"])
+        reloaded.stop()
+
+        XCTAssertEqual(
+            UsageMonitor.normalizedProviderOrder(["google", "unknown", "google", "claude"]),
+            ["google", "claude", "chatgpt", "cursor"]
+        )
+    }
 }
 
 actor RequestRecorder {

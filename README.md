@@ -22,7 +22,7 @@ Regenerate with `scripts/preview.sh` on a logged-in Mac with a graphical session
 
 ### Features and data states
 
-- Enable ChatGPT, Cursor, Claude and Google AI independently. Manual refresh respects these switches. Paused services retain their last reading in the panel and leave menu bar quota indicators.
+- Enable ChatGPT, Cursor, Claude and Google AI independently, and drag rows (or use the arrows) in Settings to customize their display order in the panel. Manual refresh respects these switches. Paused services retain their last reading in the panel and leave menu bar quota indicators.
 - Main ChatGPT limits are parsed from explicit response paths. Additional model limits stay separate and can be chosen as graphic slots.
 - The panel labels official, historical, local, unavailable and paused readings. It shows the captured time and, after a failure, the latest attempt and error. In text style, `~` marks a historical or local value, and `?` means no reading. Dashed graphic tracks mean unavailable or non-percentage data; they do not mean exhausted quota. Separate rings mark uncapped amounts with `$`.
 - When Auto and API are separate meters, Cursor's monthly total is their combined fill. Capped extra spend is included only when that allowance is set. Otherwise the monthly total uses the included dollar budget before dashboard prose. Auto and API windows remain separate. Uncapped spend is a currency amount and never enters remaining-quota selection or percentage graphics.
@@ -90,7 +90,7 @@ Automated tests verify data and scheduling behavior. Multiple displays, Arabic l
 
 ### 功能与数据状态
 
-- 分别启用 ChatGPT、Cursor、Claude 和 Google AI，手动刷新也遵循开关。暂停后，弹窗保留最后读数，菜单栏隐藏该服务的额度指示。
+- 分别启用 ChatGPT、Cursor、Claude 和 Google AI，并可在设置中拖动（或使用上下箭头）调整各服务在弹窗面板中的显示顺序；手动刷新也遵循开关。暂停后，弹窗保留最后读数，菜单栏隐藏该服务的额度指示。
 - ChatGPT 主额度按明确路径解析，附加模型额度单独保留，可在图形槽位中选择。
 - 弹窗区分“官网数据”“历史读数”“本机记录”“暂无可用数据”和“已暂停更新”，展示采集时间，并在失败后展示最后尝试时间和错误。文字中的 `~` 表示历史或本地读数，`?` 表示没有读数。虚线图形表示暂无可用比例，不等同于额度耗尽。无上限金额在独立环中显示 `$`。
 - Cursor 在 Auto 与 API 分开计量时，月额度是这两份用量的合计；只有设置了额外用量上限时，才会把额外用量算进去。否则月额度优先采用包含金额。Auto 和 API 仍分别显示。无上限消费显示金额，不参与剩余额度选择和百分比绘图。

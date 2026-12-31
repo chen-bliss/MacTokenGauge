@@ -1,10 +1,12 @@
 import ServiceManagement
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @ObservedObject var monitor: UsageMonitor
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var launchNote = ""
+    @State private var draggingProviderID: String?
 
     var body: some View {
         ScrollView {
@@ -35,10 +37,9 @@ struct SettingsView: View {
             }
 
             Section(L10n.s(.sectionData)) {
-                Toggle("ChatGPT", isOn: $monitor.chatgptEnabled)
-                Toggle("Cursor", isOn: $monitor.cursorEnabled)
-                Toggle("Claude", isOn: $monitor.claudeEnabled)
-                Toggle("Google AI", isOn: $monitor.googleEnabled)
+                ForEach(monitor.providerOrder, id: \.self) { id in
+                    providerRow(id)
+                }
                 Text(L10n.s(.providerHelp))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -308,6 +309,73 @@ struct SettingsView: View {
         )
     }
 
+    private func providerRow(_ id: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "line.3.horizontal")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(width: 16)
+                .help(L10n.s(.dragToReorder))
+            Text(providerDisplayName(id))
+            Spacer()
+            Button {
+                withAnimation(.snappy(duration: 0.18)) {
+                    monitor.moveProvider(id, direction: -1)
+                }
+            } label: {
+                Image(systemName: "chevron.up")
+            }
+            .buttonStyle(.borderless)
+            .disabled(monitor.providerOrder.first == id)
+            Button {
+                withAnimation(.snappy(duration: 0.18)) {
+                    monitor.moveProvider(id, direction: 1)
+                }
+            } label: {
+                Image(systemName: "chevron.down")
+            }
+            .buttonStyle(.borderless)
+            .disabled(monitor.providerOrder.last == id)
+            Toggle(providerDisplayName(id), isOn: providerBinding(id))
+                .toggleStyle(.switch)
+                .labelsHidden()
+        }
+        .contentShape(Rectangle())
+        .onDrag {
+            draggingProviderID = id
+            return NSItemProvider(object: id as NSString)
+        }
+        .onDrop(of: [.plainText, .text], delegate: ProviderDropDelegate(
+            targetID: id,
+            draggingID: $draggingProviderID,
+            move: { from, to in
+                withAnimation(.snappy(duration: 0.18)) {
+                    monitor.moveProvider(from: from, to: to)
+                }
+            }
+        ))
+    }
+
+    private func providerDisplayName(_ id: String) -> String {
+        switch id {
+        case "chatgpt": return "ChatGPT"
+        case "cursor": return "Cursor"
+        case "claude": return "Claude"
+        case "google": return "Google AI"
+        default: return id
+        }
+    }
+
+    private func providerBinding(_ id: String) -> Binding<Bool> {
+        switch id {
+        case "chatgpt": return $monitor.chatgptEnabled
+        case "cursor": return $monitor.cursorEnabled
+        case "claude": return $monitor.claudeEnabled
+        case "google": return $monitor.googleEnabled
+        default: return .constant(false)
+        }
+    }
+
     private func updateLaunchAtLogin(_ enabled: Bool) {
         do {
             if enabled {
@@ -321,5 +389,29 @@ struct SettingsView: View {
             launchAtLogin = SMAppService.mainApp.status == .enabled
             launchNote = L10n.f(.launchDenied, error.localizedDescription)
         }
+    }
+}
+
+private struct ProviderDropDelegate: DropDelegate {
+    let targetID: String
+    @Binding var draggingID: String?
+    let move: (String, String) -> Void
+
+    func validateDrop(info: DropInfo) -> Bool {
+        draggingID != nil
+    }
+
+    func dropEntered(info: DropInfo) {
+        guard let sourceID = draggingID, sourceID != targetID else { return }
+        move(sourceID, targetID)
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        draggingID = nil
+        return true
     }
 }
