@@ -82,6 +82,9 @@ enum LKey: String {
     case cursorOffline, cursorTimeout, cursorUnreachable
     case claudeUnauthorized, claudeExpired, claudeAPIKey, claudeMissing, claudeUnreadable
     case claude429, claudeHTTP, claudeTemporary, claudeOffline, claudeTimeout, claudeUnreachable
+    case gemini5h, geminiWeekly, thirdParty5h, thirdPartyWeekly, geminiPro, geminiFlash
+    case googleMissing, googleSignInRequired, googleAPIKey, googleExpired, googleUnauthorized, googleUnreadable
+    case googleHTTP, googleTemporary, googleOffline, googleTimeout, googleUnreachable, googleEmpty, googleNoQuota
     case checkingUpdates, updateAvailable, upToDate, updateCheckFailed, openRelease
     case pausedUpdates, staleReading, unavailable, lastAttempt, formatChanged, cursorConflict
     case providerHelp, loginHelp, diagnostics, diagnosticsHelp, welcomeTitle, welcomeHelp, getStarted, releases
@@ -118,6 +121,12 @@ enum L10n {
         case "seven_day_sonnet": return s(.sonnetWeek)
         case "seven_day_haiku": return s(.haikuWeek)
         case "extra_usage": return s(.extraUsage)
+        case "gemini-5h": return s(.gemini5h)
+        case "gemini-weekly": return s(.geminiWeekly)
+        case "3p-5h": return s(.thirdParty5h)
+        case "3p-weekly": return s(.thirdPartyWeekly)
+        case "gemini-pro": return s(.geminiPro)
+        case "gemini-flash": return s(.geminiFlash)
         default:
             if window.id.hasPrefix("extra-") {
                 if window.id.hasSuffix("primary") || window.id.hasSuffix("secondary") {
@@ -154,6 +163,12 @@ enum L10n {
         case "seven_day": label = s(.sevenDays)
         case "seven_day_opus": label = s(.opusWeek)
         case "seven_day_sonnet": label = s(.sonnetWeek)
+        case "gemini-5h": label = s(.gemini5h)
+        case "gemini-weekly": label = s(.geminiWeekly)
+        case "3p-5h": label = s(.thirdParty5h)
+        case "3p-weekly": label = s(.thirdPartyWeekly)
+        case "gemini-pro": label = s(.geminiPro)
+        case "gemini-flash": label = s(.geminiFlash)
         default: label = parts[1]
         }
         return f(.pair, accountName, label)
@@ -204,7 +219,7 @@ private let en: [LKey: String] = [
     .diagnostics: "Export diagnostics…",
     .diagnosticsHelp: "Exports service states, times and window counts. No tokens, account identifiers, emails, conversation contents or usage values are included.",
     .welcomeTitle: "Welcome to MacTokenGauge",
-    .welcomeHelp: "Choose the services you use. ChatGPT reads CODEX_HOME/auth.json (normally ~/.codex/auth.json); Cursor reads its local state database, or the Keychain item cursor-access-token when that login is encrypted; Claude reads local credentials or its Keychain entry. Tokens go only to the corresponding service. Local Codex logs are used only when they explicitly identify the current account. No login files are changed.",
+    .welcomeHelp: "Choose the services you use. ChatGPT reads CODEX_HOME/auth.json (normally ~/.codex/auth.json); Cursor reads its local state database, or the Keychain item cursor-access-token when that login is encrypted; Claude reads local credentials or its Keychain entry; Google AI reads Antigravity CLI (agy usage --json) or falls back to Gemini CLI (~/.gemini/oauth_creds.json). Tokens go only to the corresponding service. Local Codex logs are used only when they explicitly identify the current account. No login files are changed.",
     .getStarted: "Get started",
     .releases: "Check releases…",
     .settingsWindow: "MacTokenGauge",
@@ -212,7 +227,7 @@ private let en: [LKey: String] = [
     .closeWindow: "Close Window",
     .quit: "Quit",
     .usage: "Usage",
-    .usageSubtitle: "ChatGPT, Cursor, and Claude are shown together. The percent is what remains.",
+    .usageSubtitle: "ChatGPT, Cursor, Claude, and Google AI are shown together. The percent is what remains.",
     .refreshHelp: "Read usage again",
     .sectionData: "Data",
     .liveToggle: "Read official usage",
@@ -259,7 +274,7 @@ private let en: [LKey: String] = [
     .sectionNotes: "Notes",
     .noteStyles: "Text style lists the accounts that have been read. The percent is what remains, and the time is when that window resets. Orange and red mean the window is running low.",
     .notePrivacy: "Login is read only on this Mac, and only to check usage. The app does not write tokens back, and it does not send conversation contents.",
-    .noteAccounts: "ChatGPT reads the login already saved by the ChatGPT app, then asks the official site for usage. Cursor uses the current Cursor login. Claude’s 5-hour and 7-day windows need a subscription login. An API key alone does not show those windows.",
+    .noteAccounts: "ChatGPT reads the login already saved by the ChatGPT app, then asks the official site for usage. Cursor uses the current Cursor login. Claude’s 5-hour and 7-day windows need a subscription login. Google AI uses Antigravity CLI (agy usage --json) or Gemini CLI OAuth credentials (~/.gemini/oauth_creds.json). An API key alone does not show subscription windows.",
     .preview: "Preview",
     .addBar: "Add a bar",
     .addRing: "Add a ring",
@@ -373,6 +388,25 @@ private let en: [LKey: String] = [
     .claudeOffline: "No network. Claude usage cannot be read right now.",
     .claudeTimeout: "The Claude usage service timed out.",
     .claudeUnreachable: "The Claude usage service cannot be reached right now.",
+    .gemini5h: "Gemini 5h",
+    .geminiWeekly: "Gemini 7d",
+    .thirdParty5h: "Claude/GPT 5h",
+    .thirdPartyWeekly: "Claude/GPT 7d",
+    .geminiPro: "Gemini Pro",
+    .geminiFlash: "Gemini Flash",
+    .googleMissing: "No Google AI sign-in was found. Sign in with agy login (Antigravity CLI) or Gemini CLI (~/.gemini/oauth_creds.json), then refresh.",
+    .googleSignInRequired: "Antigravity CLI (agy) is installed, but not signed in yet. Run agy login in Terminal, then refresh.",
+    .googleAPIKey: "An API key login was found. Subscription quota windows are not available for API keys. Sign in with a Google account using agy login or Gemini CLI.",
+    .googleExpired: "The Google AI login has expired. Run gemini or agy login once to refresh it. This app will not rewrite login files.",
+    .googleUnauthorized: "The Google AI login is no longer valid. Sign in again using agy login or Gemini CLI. This app will not change the login.",
+    .googleUnreadable: "The Google AI login file cannot be read.",
+    .googleHTTP: "The Google AI usage service returned %d.",
+    .googleTemporary: "Google AI usage cannot be read right now.",
+    .googleOffline: "No network. Google AI usage cannot be read right now.",
+    .googleTimeout: "The Google AI usage request timed out.",
+    .googleUnreachable: "The Google AI usage service cannot be reached right now.",
+    .googleEmpty: "The login is valid, but Google AI returned no quota windows.",
+    .googleNoQuota: "This Google AI account does not expose per-model quota windows.",
     .listSep: ", ",
     .pair: "%@ · %@"
 ]
@@ -394,7 +428,7 @@ private let zh: [LKey: String] = [
     .diagnostics: "导出诊断信息……",
     .diagnosticsHelp: "仅导出服务状态、时间和窗口数量，不含令牌、账户标识、邮箱、对话内容或用量数值。",
     .welcomeTitle: "欢迎使用 MacTokenGauge",
-    .welcomeHelp: "请选择你使用的服务。ChatGPT 读取 CODEX_HOME 下的 auth.json，默认位于 ~/.codex；Cursor 读取本地状态数据库，登录被加密时改读钥匙串中的 cursor-access-token；Claude 读取本地凭据文件或钥匙串条目。令牌仅发送至对应服务。本地 Codex 日志须能明确匹配当前账户才会使用。应用不会修改登录文件。",
+    .welcomeHelp: "请选择你使用的服务。ChatGPT 读取 CODEX_HOME 下的 auth.json，默认位于 ~/.codex；Cursor 读取本地状态数据库，登录被加密时改读钥匙串中的 cursor-access-token；Claude 读取本地凭据文件或钥匙串条目；Google AI 优先调用 Antigravity CLI（agy usage --json），未登录时自动回退到 Gemini CLI（~/.gemini/oauth_creds.json）。令牌仅发送至对应服务。本地 Codex 日志须能明确匹配当前账户才会使用。应用不会修改登录文件。",
     .getStarted: "开始使用",
     .releases: "查看新版本……",
     .settingsWindow: "MacTokenGauge",
@@ -402,7 +436,7 @@ private let zh: [LKey: String] = [
     .closeWindow: "关闭窗口",
     .quit: "退出",
     .usage: "用量",
-    .usageSubtitle: "ChatGPT、Cursor、Claude 同时显示。百分比是还剩多少。",
+    .usageSubtitle: "ChatGPT、Cursor、Claude、Google AI 同时显示。百分比是还剩多少。",
     .refreshHelp: "重新读取用量",
     .sectionData: "数据",
     .liveToggle: "读取官方用量",
@@ -449,7 +483,7 @@ private let zh: [LKey: String] = [
     .sectionNotes: "说明",
     .noteStyles: "文字样式会列出已经读到的账号。百分比是还剩多少，后面的时间是这个窗口多久后重置。颜色变橙、变红，表示这个窗口快用完了。",
     .notePrivacy: "登录只在本机读取，用来查询用量。应用不会把令牌写回去，也不会把对话内容发出去。",
-    .noteAccounts: "ChatGPT 读取本机 ChatGPT 应用已经保存的登录，再向官网查询用量。Cursor 用当前 Cursor 登录。Claude 的 5 小时和 7 天窗口需要订阅登录。只有 API Key 时看不到这两个窗口。",
+    .noteAccounts: "ChatGPT 读取本机 ChatGPT 应用已经保存的登录，再向官网查询用量。Cursor 用当前 Cursor 登录。Claude 的 5 小时和 7 天窗口需要订阅登录。Google AI 通过 Antigravity CLI（agy usage --json）或 Gemini CLI 的 OAuth 登录（~/.gemini/oauth_creds.json）读取用量。只有 API Key 时看不到订阅窗口。",
     .preview: "预览",
     .addBar: "添加一条横线",
     .addRing: "添加一枚环",
@@ -563,6 +597,25 @@ private let zh: [LKey: String] = [
     .claudeOffline: "没有网络，Claude 用量暂时读不到。",
     .claudeTimeout: "Claude 用量服务超时。",
     .claudeUnreachable: "暂时连不上 Claude 用量服务。",
+    .gemini5h: "Gemini 5 小时",
+    .geminiWeekly: "Gemini 7 天",
+    .thirdParty5h: "Claude/GPT 5 小时",
+    .thirdPartyWeekly: "Claude/GPT 7 天",
+    .geminiPro: "Gemini Pro",
+    .geminiFlash: "Gemini Flash",
+    .googleMissing: "还没有读到 Google AI 登录。请在终端执行 agy login（Antigravity CLI）或使用 Gemini CLI 登录，然后再刷新。",
+    .googleSignInRequired: "已检测到 Antigravity CLI（agy），但尚未登录。请在终端运行 agy login 完成登录后再刷新。",
+    .googleAPIKey: "当前是 API Key 登录，没有 Google AI 订阅用量窗口。请用 agy login 或 Gemini CLI 登录 Google 账号。",
+    .googleExpired: "Google AI 登录已过期。请打开一次 gemini 或运行 agy login 刷新登录。本应用不会改写登录文件。",
+    .googleUnauthorized: "Google AI 登录已失效。请重新运行 agy login 或在 Gemini CLI 重新登录。本应用不会改写登录。",
+    .googleUnreadable: "Google AI 登录文件无法读取。",
+    .googleHTTP: "Google AI 用量服务返回 %d。",
+    .googleTemporary: "暂时读不到 Google AI 用量。",
+    .googleOffline: "没有网络，Google AI 用量暂时读不到。",
+    .googleTimeout: "Google AI 用量查询超时。",
+    .googleUnreachable: "暂时连不上 Google AI 用量服务。",
+    .googleEmpty: "登录有效，但 Google AI 没有返回额度窗口。",
+    .googleNoQuota: "当前 Google AI 账户不提供按模型划分的额度窗口。",
     .listSep: "、",
     .pair: "%@ · %@"
 ]
@@ -584,7 +637,7 @@ private let fr: [LKey: String] = [
     .diagnostics: "Exporter les diagnostics…",
     .diagnosticsHelp: "Exporte les états, les heures et le nombre de fenêtres. Aucun jeton, identifiant de compte, e-mail, contenu de conversation ou valeur d’utilisation n’est inclus.",
     .welcomeTitle: "Bienvenue dans MacTokenGauge",
-    .welcomeHelp: "Choisissez vos services. ChatGPT lit CODEX_HOME/auth.json, normalement ~/.codex/auth.json ; Cursor lit sa base locale, ou l’élément cursor-access-token du Trousseau si la connexion est chiffrée ; Claude lit les identifiants locaux ou le trousseau. Chaque jeton est envoyé uniquement au service correspondant. Les journaux Codex doivent identifier explicitement le compte actuel. Aucun fichier de connexion n’est modifié.",
+    .welcomeHelp: "Choisissez vos services. ChatGPT lit CODEX_HOME/auth.json, normalement ~/.codex/auth.json ; Cursor lit sa base locale, ou l’élément cursor-access-token du Trousseau si la connexion est chiffrée ; Claude lit les identifiants locaux ou le trousseau ; Google AI utilise Antigravity CLI (agy usage --json) ou se replie sur Gemini CLI (~/.gemini/oauth_creds.json). Chaque jeton est envoyé uniquement au service correspondant. Les journaux Codex doivent identifier explicitement le compte actuel. Aucun fichier de connexion n’est modifié.",
     .getStarted: "Commencer",
     .releases: "Vérifier les mises à jour…",
     .settingsWindow: "MacTokenGauge",
@@ -592,7 +645,7 @@ private let fr: [LKey: String] = [
     .closeWindow: "Fermer la fenêtre",
     .quit: "Quitter",
     .usage: "Consommation",
-    .usageSubtitle: "ChatGPT, Cursor et Claude s’affichent ensemble. Le pourcentage est ce qu’il reste.",
+    .usageSubtitle: "ChatGPT, Cursor, Claude et Google AI s’affichent ensemble. Le pourcentage est ce qu’il reste.",
     .refreshHelp: "Relire la consommation",
     .sectionData: "Données",
     .liveToggle: "Lire la consommation officielle",
@@ -639,7 +692,7 @@ private let fr: [LKey: String] = [
     .sectionNotes: "Notes",
     .noteStyles: "Le style texte liste les comptes déjà lus. Le pourcentage est ce qu’il reste, et l’heure est celle de la réinitialisation. L’orange et le rouge indiquent une fenêtre bientôt épuisée.",
     .notePrivacy: "La connexion n’est lue que sur ce Mac, uniquement pour vérifier la consommation. L’app ne réécrit pas les jetons et n’envoie pas le contenu des conversations.",
-    .noteAccounts: "ChatGPT lit la connexion déjà enregistrée par l’app ChatGPT, puis interroge le site officiel. Cursor utilise la connexion Cursor actuelle. Les fenêtres Claude de 5 heures et de 7 jours exigent une connexion d’abonnement. Une clé d’API seule ne les affiche pas.",
+    .noteAccounts: "ChatGPT lit la connexion déjà enregistrée par l’app ChatGPT, puis interroge le site officiel. Cursor utilise la connexion Cursor actuelle. Les fenêtres Claude de 5 heures et de 7 jours exigent une connexion d’abonnement. Google AI utilise Antigravity CLI (agy usage --json) ou les identifiants OAuth de Gemini CLI. Une clé d’API seule ne les affiche pas.",
     .preview: "Aperçu",
     .addBar: "Ajouter une barre",
     .addRing: "Ajouter un anneau",
@@ -753,6 +806,25 @@ private let fr: [LKey: String] = [
     .claudeOffline: "Pas de réseau. La consommation Claude est illisible pour l’instant.",
     .claudeTimeout: "Le service Claude a expiré.",
     .claudeUnreachable: "Le service Claude est injoignable pour l’instant.",
+    .gemini5h: "Gemini 5 h",
+    .geminiWeekly: "Gemini 7 j",
+    .thirdParty5h: "Claude/GPT 5 h",
+    .thirdPartyWeekly: "Claude/GPT 7 j",
+    .geminiPro: "Gemini Pro",
+    .geminiFlash: "Gemini Flash",
+    .googleMissing: "Aucune connexion Google AI trouvée. Connectez-vous avec agy login (Antigravity CLI) ou Gemini CLI (~/.gemini/oauth_creds.json), puis actualisez.",
+    .googleSignInRequired: "Antigravity CLI (agy) est installé mais pas encore connecté. Exécutez agy login dans le Terminal, puis actualisez.",
+    .googleAPIKey: "Une clé d’API a été détectée. Aucune fenêtre d’abonnement Google AI n’est disponible. Connectez un compte Google avec agy login ou Gemini CLI.",
+    .googleExpired: "La connexion Google AI a expiré. Exécutez gemini ou agy login une fois pour la renouveler. Cette app ne modifie pas les fichiers de connexion.",
+    .googleUnauthorized: "La connexion Google AI n’est plus valable. Reconnectez-vous avec agy login ou Gemini CLI.",
+    .googleUnreadable: "Le fichier de connexion Google AI ne peut pas être lu.",
+    .googleHTTP: "Le service Google AI a renvoyé %d.",
+    .googleTemporary: "La consommation Google AI est illisible pour l’instant.",
+    .googleOffline: "Pas de réseau. La consommation Google AI est illisible pour l’instant.",
+    .googleTimeout: "La requête Google AI a expiré.",
+    .googleUnreachable: "Le service Google AI est injoignable pour l’instant.",
+    .googleEmpty: "La connexion est valable, mais Google AI n’a renvoyé aucune fenêtre.",
+    .googleNoQuota: "Ce compte Google AI n’expose pas de fenêtres de quota par modèle.",
     .listSep: ", ",
     .pair: "%@ · %@"
 ]
@@ -774,7 +846,7 @@ private let es: [LKey: String] = [
     .diagnostics: "Exportar diagnóstico…",
     .diagnosticsHelp: "Exporta estados, horas y cantidades de ventanas. No incluye tokens, identificadores de cuenta, correos, conversaciones ni valores de uso.",
     .welcomeTitle: "Bienvenido a MacTokenGauge",
-    .welcomeHelp: "Elige los servicios que utilizas. ChatGPT lee CODEX_HOME/auth.json, normalmente ~/.codex/auth.json; Cursor lee su base de datos local, o el elemento cursor-access-token del Llavero si el inicio de sesión está cifrado; Claude lee las credenciales locales o el llavero. Los tokens solo se envían al servicio correspondiente. Los registros de Codex deben identificar explícitamente la cuenta actual. No se modifican archivos de inicio de sesión.",
+    .welcomeHelp: "Elige los servicios que utilizas. ChatGPT lee CODEX_HOME/auth.json, normalmente ~/.codex/auth.json; Cursor lee su base de datos local, o el elemento cursor-access-token del Llavero si el inicio de sesión está cifrado; Claude lee las credenciales locales o el llavero; Google AI usa Antigravity CLI (agy usage --json) o recurre a Gemini CLI (~/.gemini/oauth_creds.json). Los tokens solo se envían al servicio correspondiente. Los registros de Codex deben identificar explícitamente la cuenta actual. No se modifican archivos de inicio de sesión.",
     .getStarted: "Comenzar",
     .releases: "Buscar actualizaciones…",
     .settingsWindow: "MacTokenGauge",
@@ -782,7 +854,7 @@ private let es: [LKey: String] = [
     .closeWindow: "Cerrar ventana",
     .quit: "Salir",
     .usage: "Uso",
-    .usageSubtitle: "ChatGPT, Cursor y Claude se muestran juntos. El porcentaje es lo que queda.",
+    .usageSubtitle: "ChatGPT, Cursor, Claude y Google AI se muestran juntos. El porcentaje es lo que queda.",
     .refreshHelp: "Volver a leer el uso",
     .sectionData: "Datos",
     .liveToggle: "Leer el uso oficial",
@@ -829,7 +901,7 @@ private let es: [LKey: String] = [
     .sectionNotes: "Notas",
     .noteStyles: "El estilo de texto enumera las cuentas ya leídas. El porcentaje es lo que queda, y la hora es la del reinicio. El naranja y el rojo indican que la ventana se está agotando.",
     .notePrivacy: "El inicio de sesión solo se lee en este Mac, y solo para consultar el uso. La app no reescribe los tokens ni envía el contenido de las conversaciones.",
-    .noteAccounts: "ChatGPT lee el inicio de sesión que la app ChatGPT ya guardó y luego consulta el sitio oficial. Cursor usa el inicio de sesión actual de Cursor. Las ventanas de 5 horas y 7 días de Claude necesitan un inicio de sesión de suscripción. Una clave de API sola no las muestra.",
+    .noteAccounts: "ChatGPT lee el inicio de sesión que la app ChatGPT ya guardó y luego consulta el sitio oficial. Cursor usa el inicio de sesión actual de Cursor. Las ventanas de 5 horas y 7 días de Claude necesitan un inicio de sesión de suscripción. Google AI usa Antigravity CLI (agy usage --json) o las credenciales OAuth de Gemini CLI. Una clave de API sola no las muestra.",
     .preview: "Vista previa",
     .addBar: "Añadir una barra",
     .addRing: "Añadir un anillo",
@@ -943,6 +1015,25 @@ private let es: [LKey: String] = [
     .claudeOffline: "No hay red. Ahora no se puede leer el uso de Claude.",
     .claudeTimeout: "El servicio de Claude agotó el tiempo.",
     .claudeUnreachable: "Ahora no se puede conectar con el servicio de Claude.",
+    .gemini5h: "Gemini 5 h",
+    .geminiWeekly: "Gemini 7 d",
+    .thirdParty5h: "Claude/GPT 5 h",
+    .thirdPartyWeekly: "Claude/GPT 7 d",
+    .geminiPro: "Gemini Pro",
+    .geminiFlash: "Gemini Flash",
+    .googleMissing: "No se encontró una sesión de Google AI. Inicia sesión con agy login (Antigravity CLI) o Gemini CLI (~/.gemini/oauth_creds.json) y actualiza.",
+    .googleSignInRequired: "Antigravity CLI (agy) está instalado, pero aún no ha iniciado sesión. Ejecuta agy login en Terminal y actualiza.",
+    .googleAPIKey: "Se detectó una clave de API. No hay ventanas de suscripción de Google AI para claves de API. Inicia sesión con una cuenta de Google usando agy login o Gemini CLI.",
+    .googleExpired: "La sesión de Google AI ha caducado. Ejecuta gemini o agy login una vez para renovarla. Esta app no modifica archivos de sesión.",
+    .googleUnauthorized: "La sesión de Google AI ya no es válida. Vuelve a iniciar sesión con agy login o Gemini CLI.",
+    .googleUnreadable: "No se puede leer el archivo de sesión de Google AI.",
+    .googleHTTP: "El servicio de Google AI devolvió %d.",
+    .googleTemporary: "Ahora no se puede leer el uso de Google AI.",
+    .googleOffline: "No hay red. Ahora no se puede leer el uso de Google AI.",
+    .googleTimeout: "La solicitud de Google AI agotó el tiempo.",
+    .googleUnreachable: "Ahora no se puede conectar con el servicio de Google AI.",
+    .googleEmpty: "La sesión es válida, pero Google AI no devolvió ventanas de cuota.",
+    .googleNoQuota: "Esta cuenta de Google AI no expone ventanas de cuota por modelo.",
     .listSep: ", ",
     .pair: "%@ · %@"
 ]
@@ -964,7 +1055,7 @@ private let ru: [LKey: String] = [
     .diagnostics: "Экспорт диагностики…",
     .diagnosticsHelp: "Экспортируются состояния, время и количество окон. Токены, идентификаторы аккаунтов, почта, разговоры и значения использования не включаются.",
     .welcomeTitle: "Добро пожаловать в MacTokenGauge",
-    .welcomeHelp: "Выберите используемые сервисы. ChatGPT читает CODEX_HOME/auth.json, обычно ~/.codex/auth.json; Cursor читает локальную базу, а при шифровании входа — элемент cursor-access-token в Связке ключей; Claude читает локальные учётные данные или Связку ключей. Каждый токен отправляется только соответствующему сервису. Журналы Codex должны явно указывать текущий аккаунт. Файлы входа не изменяются.",
+    .welcomeHelp: "Выберите используемые сервисы. ChatGPT читает CODEX_HOME/auth.json, обычно ~/.codex/auth.json; Cursor читает локальную базу, а при шифровании входа — элемент cursor-access-token в Связке ключей; Claude читает локальные учётные данные или Связку ключей; Google AI использует Antigravity CLI (agy usage --json) или резервно читает Gemini CLI (~/.gemini/oauth_creds.json). Каждый токен отправляется только соответствующему сервису. Журналы Codex должны явно указывать текущий аккаунт. Файлы входа не изменяются.",
     .getStarted: "Начать",
     .releases: "Проверить обновления…",
     .settingsWindow: "MacTokenGauge",
@@ -972,7 +1063,7 @@ private let ru: [LKey: String] = [
     .closeWindow: "Закрыть окно",
     .quit: "Выйти",
     .usage: "Расход",
-    .usageSubtitle: "ChatGPT, Cursor и Claude показаны вместе. Процент — это остаток.",
+    .usageSubtitle: "ChatGPT, Cursor, Claude и Google AI показаны вместе. Процент — это остаток.",
     .refreshHelp: "Прочитать расход снова",
     .sectionData: "Данные",
     .liveToggle: "Читать официальный расход",
@@ -1019,7 +1110,7 @@ private let ru: [LKey: String] = [
     .sectionNotes: "Пояснение",
     .noteStyles: "Текстовый вид перечисляет уже прочитанные учётные записи. Процент — это остаток, а время — момент сброса. Оранжевый и красный означают, что окно на исходе.",
     .notePrivacy: "Вход читается только на этом Mac и только для проверки расхода. Приложение не записывает токены обратно и не отправляет содержимое разговоров.",
-    .noteAccounts: "ChatGPT читает вход, уже сохранённый приложением ChatGPT, и затем спрашивает официальный сайт. Cursor использует текущий вход Cursor. Окна Claude на 5 часов и 7 дней требуют входа по подписке. Одного ключа API недостаточно.",
+    .noteAccounts: "ChatGPT читает вход, уже сохранённый приложением ChatGPT, и затем спрашивает официальный сайт. Cursor использует текущий вход Cursor. Окна Claude на 5 часов и 7 дней требуют входа по подписке. Google AI использует Antigravity CLI (agy usage --json) или OAuth-вход Gemini CLI. Одного ключа API недостаточно.",
     .preview: "Просмотр",
     .addBar: "Добавить полосу",
     .addRing: "Добавить кольцо",
@@ -1133,6 +1224,25 @@ private let ru: [LKey: String] = [
     .claudeOffline: "Нет сети. Расход Claude сейчас не прочитать.",
     .claudeTimeout: "Служба Claude не ответила вовремя.",
     .claudeUnreachable: "Служба Claude сейчас недоступна.",
+    .gemini5h: "Gemini 5 ч",
+    .geminiWeekly: "Gemini 7 д",
+    .thirdParty5h: "Claude/GPT 5 ч",
+    .thirdPartyWeekly: "Claude/GPT 7 д",
+    .geminiPro: "Gemini Pro",
+    .geminiFlash: "Gemini Flash",
+    .googleMissing: "Вход Google AI не найден. Войдите через agy login (Antigravity CLI) или Gemini CLI (~/.gemini/oauth_creds.json), затем обновите.",
+    .googleSignInRequired: "Antigravity CLI (agy) установлен, но вход не выполнен. Выполните agy login в Терминале, затем обновите.",
+    .googleAPIKey: "Обнаружен ключ API. Для ключей API нет окон подписки Google AI. Войдите в аккаунт Google через agy login или Gemini CLI.",
+    .googleExpired: "Срок входа Google AI истёк. Запустите gemini или agy login, чтобы обновить его. Это приложение не изменяет файлы входа.",
+    .googleUnauthorized: "Вход Google AI больше не действителен. Войдите снова через agy login или Gemini CLI.",
+    .googleUnreadable: "Файл входа Google AI не читается.",
+    .googleHTTP: "Служба Google AI вернула %d.",
+    .googleTemporary: "Расход Google AI сейчас не прочитать.",
+    .googleOffline: "Нет сети. Расход Google AI сейчас не прочитать.",
+    .googleTimeout: "Запрос Google AI превысил время ожидания.",
+    .googleUnreachable: "Служба Google AI сейчас недоступна.",
+    .googleEmpty: "Вход действителен, но Google AI не вернул окна квоты.",
+    .googleNoQuota: "Этот аккаунт Google AI не предоставляет окна квот по моделям.",
     .listSep: ", ",
     .pair: "%@ · %@"
 ]
@@ -1154,7 +1264,7 @@ private let ar: [LKey: String] = [
     .diagnostics: "تصدير معلومات التشخيص…",
     .diagnosticsHelp: "يُصدّر حالات الخدمات والأوقات وعدد النوافذ فقط، دون رموز الدخول أو معرفات الحسابات أو البريد أو المحادثات أو قيم الاستخدام.",
     .welcomeTitle: "مرحبًا بك في MacTokenGauge",
-    .welcomeHelp: "اختر الخدمات التي تستخدمها. يقرأ ChatGPT ملف CODEX_HOME/auth.json، وعادةً ~/.codex/auth.json؛ ويقرأ Cursor قاعدة بياناته المحلية، أو عنصر cursor-access-token في سلسلة المفاتيح إذا كان الدخول مشفّرًا؛ ويقرأ Claude بيانات الدخول المحلية أو سلسلة المفاتيح. يُرسل كل رمز إلى خدمته فقط. لا تُستخدم سجلات Codex إلا إذا حددت الحساب الحالي صراحةً. لا تُعدّل ملفات الدخول.",
+    .welcomeHelp: "اختر الخدمات التي تستخدمها. يقرأ ChatGPT ملف CODEX_HOME/auth.json، وعادةً ~/.codex/auth.json؛ ويقرأ Cursor قاعدة بياناته المحلية، أو عنصر cursor-access-token في سلسلة المفاتيح إذا كان الدخول مشفّرًا؛ ويقرأ Claude بيانات الدخول المحلية أو سلسلة المفاتيح؛ ويستخدم Google AI أداة Antigravity CLI (agy usage --json) أو يعود تلقائيًا إلى Gemini CLI (~/.gemini/oauth_creds.json). يُرسل كل رمز إلى خدمته فقط. لا تُستخدم سجلات Codex إلا إذا حددت الحساب الحالي صراحةً. لا تُعدّل ملفات الدخول.",
     .getStarted: "ابدأ الاستخدام",
     .releases: "البحث عن تحديثات…",
     .settingsWindow: "MacTokenGauge",
@@ -1162,7 +1272,7 @@ private let ar: [LKey: String] = [
     .closeWindow: "إغلاق النافذة",
     .quit: "إنهاء",
     .usage: "الاستخدام",
-    .usageSubtitle: "تظهر ChatGPT وCursor وClaude معًا. النسبة هي المتبقي.",
+    .usageSubtitle: "تظهر ChatGPT وCursor وClaude وGoogle AI معًا. النسبة هي المتبقي.",
     .refreshHelp: "قراءة الاستخدام من جديد",
     .sectionData: "البيانات",
     .liveToggle: "قراءة الاستخدام الرسمي",
@@ -1209,7 +1319,7 @@ private let ar: [LKey: String] = [
     .sectionNotes: "ملاحظات",
     .noteStyles: "نمط النص يسرد الحسابات التي قُرئت. النسبة هي المتبقي، والوقت هو موعد إعادة التعيين. اللون البرتقالي والأحمر يعنيان أن النافذة قاربت على النفاد.",
     .notePrivacy: "تُقرأ بيانات الدخول على هذا الجهاز فقط، ومن أجل معرفة الاستخدام. لا يعيد التطبيق كتابة الرموز، ولا يرسل محتوى المحادثات.",
-    .noteAccounts: "يقرأ ChatGPT تسجيل الدخول الذي حفظه تطبيق ChatGPT، ثم يسأل الموقع الرسمي عن الاستخدام. يستخدم Cursor دخول Cursor الحالي. نافذتا Claude لخمس ساعات وسبعة أيام تحتاجان إلى دخول اشتراك. مفتاح API وحده لا يظهرهما.",
+    .noteAccounts: "يقرأ ChatGPT تسجيل الدخول الذي حفظه تطبيق ChatGPT، ثم يسأل الموقع الرسمي عن الاستخدام. يستخدم Cursor دخول Cursor الحالي. نافذتا Claude لخمس ساعات وسبعة أيام تحتاجان إلى دخول اشتراك. يستخدم Google AI أداة Antigravity CLI (agy usage --json) أو بيانات OAuth لـ Gemini CLI. مفتاح API وحده لا يظهرهما.",
     .preview: "معاينة",
     .addBar: "إضافة خط",
     .addRing: "إضافة حلقة",
@@ -1323,6 +1433,25 @@ private let ar: [LKey: String] = [
     .claudeOffline: "لا توجد شبكة. يتعذر الآن قراءة استخدام Claude.",
     .claudeTimeout: "انتهت مهلة خدمة Claude.",
     .claudeUnreachable: "يتعذر الآن الوصول إلى خدمة Claude.",
+    .gemini5h: "Gemini 5 س",
+    .geminiWeekly: "Gemini 7 ي",
+    .thirdParty5h: "Claude/GPT 5 س",
+    .thirdPartyWeekly: "Claude/GPT 7 ي",
+    .geminiPro: "Gemini Pro",
+    .geminiFlash: "Gemini Flash",
+    .googleMissing: "لم يُعثر على تسجيل دخول Google AI. سجّل الدخول باستخدام agy login (Antigravity CLI) أو Gemini CLI (~/.gemini/oauth_creds.json) ثم حدّث.",
+    .googleSignInRequired: "أداة Antigravity CLI (agy) مثبتة ولكن لم يتم تسجيل الدخول بعد. نفّذ agy login في الطرفية ثم حدّث.",
+    .googleAPIKey: "تم العثور على مفتاح API. لا تتوفر نوافذ اشتراك Google AI لمفاتيح API. سجّل الدخول بحساب Google عبر agy login أو Gemini CLI.",
+    .googleExpired: "انتهت صلاحية دخول Google AI. شغّل gemini أو agy login مرة لتجديده. لن يعدّل هذا التطبيق ملفات الدخول.",
+    .googleUnauthorized: "لم يعد دخول Google AI صالحًا. سجّل الدخول مجددًا عبر agy login أو Gemini CLI.",
+    .googleUnreadable: "تعذر قراءة ملف دخول Google AI.",
+    .googleHTTP: "أعادت خدمة Google AI الرمز %d.",
+    .googleTemporary: "يتعذر الآن قراءة استخدام Google AI.",
+    .googleOffline: "لا توجد شبكة. يتعذر الآن قراءة استخدام Google AI.",
+    .googleTimeout: "انتهت مهلة طلب Google AI.",
+    .googleUnreachable: "يتعذر الآن الوصول إلى خدمة Google AI.",
+    .googleEmpty: "الدخول صالح، لكن Google AI لم تُرجع أي نافذة حصة.",
+    .googleNoQuota: "لا يعرض حساب Google AI هذا نوافذ حصص لكل نموذج.",
     .listSep: "، ",
     .pair: "%@ · %@"
 ]

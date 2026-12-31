@@ -17,6 +17,7 @@ struct Preview {
             storage.set(false, forKey: "alertsEnabled")
             storage.set(language.rawValue, forKey: "appLanguage")
             storage.set(false, forKey: "claudeEnabled")
+            storage.set(false, forKey: "googleEnabled")
             let now = Date()
             let examples = [
                 ProviderAccount(id: "chatgpt", name: "ChatGPT", menuTitle: "GPT", plan: "Plus", accountLabel: nil,
@@ -29,6 +30,8 @@ struct Preview {
                               UsageWindow(id: "cursor-ondemand", title: "spend", amount: Decimal(string: "23.09")!, currency: "USD", resetAt: now.addingTimeInterval(864000), windowSeconds: 2592000)],
                     status: "", capturedAt: now, creditsBalance: nil, note: nil, attemptedAt: now),
                 ProviderAccount(id: "claude", name: "Claude", menuTitle: "Claude", plan: nil, accountLabel: nil,
+                    windows: [], status: "", capturedAt: nil, creditsBalance: nil, note: nil, state: .paused),
+                ProviderAccount(id: "google", name: "Google AI", menuTitle: "Gemini", plan: nil, accountLabel: nil,
                     windows: [], status: "", capturedAt: nil, creditsBalance: nil, note: nil, state: .paused)
             ]
             let monitor = UsageMonitor(defaults: storage, providerLoader: { id in examples.first { $0.id == id }! })

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 (2026-12-31)
+
+- Add Google AI quota support (displayed as `Google AI` in the panel and `Gemini` in the menu bar).
+- Read Google AI / Antigravity subscription quotas via `agy usage --json` (auto-detecting `AGY_PATH`, `PATH`, and `/Applications/Gemini.app/Contents/Helpers/agy`) with automatic fallback to Gemini CLI OAuth credentials (`~/.gemini/oauth_creds.json`).
+- Add independent toggle, graphic slot targets, exhaustion refresh gating, localization across all six languages, and offline regression tests for Google AI.
+
 ## 1.4.6 (2026-11-30)
 
 - Restore Cursor usage on macOS when Cursor stores its session with Cursor Safe Storage. Manually refresh and approve the macOS Keychain request if prompted.

@@ -128,7 +128,8 @@ struct ProviderAccount: Identifiable, Equatable, Sendable {
     static let placeholders: [ProviderAccount] = [
         ProviderAccount(id: "chatgpt", name: "ChatGPT", menuTitle: "GPT", plan: nil, accountLabel: nil, windows: [], status: L10n.s(.reading), capturedAt: nil, creditsBalance: nil, note: nil, state: .loading),
         ProviderAccount(id: "cursor", name: "Cursor", menuTitle: "Cursor", plan: nil, accountLabel: nil, windows: [], status: L10n.s(.reading), capturedAt: nil, creditsBalance: nil, note: nil, state: .loading),
-        ProviderAccount(id: "claude", name: "Claude", menuTitle: "Claude", plan: nil, accountLabel: nil, windows: [], status: L10n.s(.reading), capturedAt: nil, creditsBalance: nil, note: nil, state: .loading)
+        ProviderAccount(id: "claude", name: "Claude", menuTitle: "Claude", plan: nil, accountLabel: nil, windows: [], status: L10n.s(.reading), capturedAt: nil, creditsBalance: nil, note: nil, state: .loading),
+        ProviderAccount(id: "google", name: "Google AI", menuTitle: "Gemini", plan: nil, accountLabel: nil, windows: [], status: L10n.s(.reading), capturedAt: nil, creditsBalance: nil, note: nil, state: .loading)
     ]
 }
 
@@ -229,14 +230,18 @@ enum UsageFormatting {
 
     static func planName(_ raw: String?, fallback: String) -> String {
         switch raw?.lowercased() {
-        case "plus": return "Plus"
-        case "pro": return "Pro"
+        case "plus", "google_ai_plus", "google ai plus": return "Plus"
+        case "pro", "google_ai_pro", "google ai pro": return "Pro"
         case "pro_plus", "pro+": return "Pro+"
         case "prolite", "pro_lite": return "Pro"
-        case "ultra": return "Ultra"
+        case "ultra", "google_ai_ultra", "google ai ultra": return "Ultra"
         case "team", "business": return "Team"
+        case "team_standard", "team standard": return "Team Standard"
+        case "team_premium", "team premium": return "Team Premium"
         case "enterprise": return "Enterprise"
-        case "free": return "Free"
+        case "free", "free-tier", "free_tier": return "Free"
+        case "standard-tier", "standard_tier": return "Standard"
+        case "legacy-tier", "legacy_tier": return "Legacy"
         case "go": return "Go"
         case nil, "": return fallback
         default: return raw ?? fallback

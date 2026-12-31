@@ -38,6 +38,7 @@ struct SettingsView: View {
                 Toggle("ChatGPT", isOn: $monitor.chatgptEnabled)
                 Toggle("Cursor", isOn: $monitor.cursorEnabled)
                 Toggle("Claude", isOn: $monitor.claudeEnabled)
+                Toggle("Google AI", isOn: $monitor.googleEnabled)
                 Text(L10n.s(.providerHelp))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -173,6 +174,7 @@ struct SettingsView: View {
         .onChange(of: monitor.chatgptEnabled) { _, _ in monitor.providersChanged() }
         .onChange(of: monitor.cursorEnabled) { _, _ in monitor.providersChanged() }
         .onChange(of: monitor.claudeEnabled) { _, _ in monitor.providersChanged() }
+        .onChange(of: monitor.googleEnabled) { _, _ in monitor.providersChanged() }
         .onChange(of: monitor.refreshMinutes) { _, _ in monitor.refreshIntervalChanged() }
         .onChange(of: monitor.refreshOnWake) { _, _ in monitor.savePreferences(scheduleRefresh: false) }
         .onChange(of: monitor.batteryMinutes) { _, _ in monitor.appearanceChanged() }

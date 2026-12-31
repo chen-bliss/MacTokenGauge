@@ -42,6 +42,8 @@ enum RefreshPolicy {
             if let extra = account.windows.first(where: { $0.id == "cursor-ondemand" }),
                !extra.isQuota || extra.remainingPercent > 0.5 { return [] }
             return account.windows.filter { ["cursor-total", "cursor-auto", "cursor-api"].contains($0.id) }
+        case "google":
+            return account.windows.filter { ["gemini-5h", "3p-5h"].contains($0.id) }
         default: return []
         }
     }

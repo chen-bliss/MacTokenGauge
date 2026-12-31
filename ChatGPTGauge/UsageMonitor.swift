@@ -16,6 +16,7 @@ final class UsageMonitor: ObservableObject {
     @Published var chatgptEnabled: Bool
     @Published var cursorEnabled: Bool
     @Published var claudeEnabled: Bool
+    @Published var googleEnabled: Bool
     @Published var refreshMinutes: Double
     @Published var refreshOnWake: Bool
     @Published var batteryMinutes: Double
@@ -92,6 +93,7 @@ final class UsageMonitor: ObservableObject {
         chatgptEnabled = defaults.object(forKey: Keys.chatgptEnabled) as? Bool ?? true
         cursorEnabled = defaults.object(forKey: Keys.cursorEnabled) as? Bool ?? defaults.object(forKey: "liveEnabled") as? Bool ?? true
         claudeEnabled = defaults.object(forKey: Keys.claudeEnabled) as? Bool ?? defaults.object(forKey: "liveEnabled") as? Bool ?? true
+        googleEnabled = defaults.object(forKey: Keys.googleEnabled) as? Bool ?? true
         refreshMinutes = defaults.object(forKey: Keys.refreshMinutes) as? Double ?? 5
         refreshOnWake = defaults.object(forKey: Keys.refreshOnWake) as? Bool ?? true
         batteryMinutes = defaults.object(forKey: Keys.batteryMinutes) as? Double ?? 2
@@ -192,6 +194,7 @@ final class UsageMonitor: ObservableObject {
         defaults.set(chatgptEnabled, forKey: Keys.chatgptEnabled)
         defaults.set(cursorEnabled, forKey: Keys.cursorEnabled)
         defaults.set(claudeEnabled, forKey: Keys.claudeEnabled)
+        defaults.set(googleEnabled, forKey: Keys.googleEnabled)
         defaults.set(refreshMinutes, forKey: Keys.refreshMinutes)
         defaults.set(refreshOnWake, forKey: Keys.refreshOnWake)
         defaults.set(batteryMinutes, forKey: Keys.batteryMinutes)
@@ -231,6 +234,7 @@ final class UsageMonitor: ObservableObject {
         case "chatgpt": return chatgptEnabled
         case "cursor": return cursorEnabled
         case "claude": return claudeEnabled
+        case "google": return googleEnabled
         default: return false
         }
     }
@@ -262,6 +266,7 @@ final class UsageMonitor: ObservableObject {
         switch id {
         case "chatgpt": return await ChatGPTAccountLoader.load(includeLive: true)
         case "cursor": return await CursorAccountLoader.load(allowKeychainPrompt: allowKeychainPrompt)
+        case "google": return await GoogleAIAccountLoader.load()
         default: return await ClaudeAccountLoader.load()
         }
     }
@@ -388,7 +393,7 @@ final class UsageMonitor: ObservableObject {
     private func scheduleRefresh() {
         refreshTimer?.invalidate()
         refreshTimer = nil
-        guard onboardingComplete, ["chatgpt", "cursor", "claude"].contains(where: isEnabled) else { return }
+        guard onboardingComplete, ["chatgpt", "cursor", "claude", "google"].contains(where: isEnabled) else { return }
         let delay = nextRefreshDelay()
         let timer = Timer(fire: Date().addingTimeInterval(delay), interval: 0, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -401,7 +406,7 @@ final class UsageMonitor: ObservableObject {
     }
 
     private func nextRefreshDelay(now: Date = Date()) -> TimeInterval {
-        let enabled = Set(["chatgpt", "cursor", "claude"].filter(isEnabled))
+        let enabled = Set(["chatgpt", "cursor", "claude", "google"].filter(isEnabled))
         return RefreshPolicy.nextDelay(accounts: accounts, enabled: enabled,
             interval: RefreshPolicy.interval(minutes: refreshMinutes, powerSaver: powerSaver), now: now)
     }
@@ -421,7 +426,7 @@ final class UsageMonitor: ObservableObject {
             }
         }
         let moment = Date()
-        let ids = ["chatgpt", "cursor", "claude"].filter {
+        let ids = ["chatgpt", "cursor", "claude", "google"].filter {
             shouldFetch($0, userInitiated: userInitiated, ignorePause: ignorePause, now: moment)
         }
         let loader = providerLoader
@@ -571,6 +576,7 @@ final class UsageMonitor: ObservableObject {
         static let chatgptEnabled = "chatgptEnabled"
         static let cursorEnabled = "cursorEnabled"
         static let claudeEnabled = "claudeEnabled"
+        static let googleEnabled = "googleEnabled"
         static let refreshMinutes = "refreshMinutes"
         static let refreshOnWake = "refreshOnWake"
         static let batteryMinutes = "batteryMinutes"

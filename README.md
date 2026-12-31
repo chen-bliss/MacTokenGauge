@@ -1,8 +1,8 @@
 # MacTokenGauge
 
-A macOS menu bar app for ChatGPT, Cursor and Claude quota windows, reset times and battery status. macOS 14 or later; release builds support Apple silicon and Intel.
+A macOS menu bar app for ChatGPT, Cursor, Claude and Google AI quota windows, reset times and battery status. macOS 14 or later; release builds support Apple silicon and Intel.
 
-macOS 菜单栏额度工具，显示 ChatGPT、Cursor、Claude 的额度窗口、重置时间和本机电量。要求 macOS 14 或更高版本，构建包同时支持 Apple 芯片和 Intel。
+macOS 菜单栏额度工具，显示 ChatGPT、Cursor、Claude、Google AI 的额度窗口、重置时间和本机电量。要求 macOS 14 或更高版本，构建包同时支持 Apple 芯片和 Intel。
 
 [Downloads 下载](https://github.com/chen-bliss/MacTokenGauge/releases) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
@@ -22,7 +22,7 @@ Regenerate with `scripts/preview.sh` on a logged-in Mac with a graphical session
 
 ### Features and data states
 
-- Enable ChatGPT, Cursor and Claude independently. Manual refresh respects these switches. Paused services retain their last reading in the panel and leave menu bar quota indicators.
+- Enable ChatGPT, Cursor, Claude and Google AI independently. Manual refresh respects these switches. Paused services retain their last reading in the panel and leave menu bar quota indicators.
 - Main ChatGPT limits are parsed from explicit response paths. Additional model limits stay separate and can be chosen as graphic slots.
 - The panel labels official, historical, local, unavailable and paused readings. It shows the captured time and, after a failure, the latest attempt and error. In text style, `~` marks a historical or local value, and `?` means no reading. Dashed graphic tracks mean unavailable or non-percentage data; they do not mean exhausted quota. Separate rings mark uncapped amounts with `$`.
 - When Auto and API are separate meters, Cursor's monthly total is their combined fill. Capped extra spend is included only when that allowance is set. Otherwise the monthly total uses the included dollar budget before dashboard prose. Auto and API windows remain separate. Uncapped spend is a currency amount and never enters remaining-quota selection or percentage graphics.
@@ -61,6 +61,7 @@ This removes that app's download quarantine marker. It does not notarize the app
 | ChatGPT | `CODEX_HOME/auth.json`, normally `~/.codex/auth.json` | Subscription Codex quota returned by the ChatGPT usage endpoint; primary and secondary windows, plus additional model limits when present | Sign in again in the Codex app or CLI, then refresh. An API key alone does not provide subscription quota. |
 | Cursor | `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb`. For encrypted macOS records, MacTokenGauge requests access to the Cursor Safe Storage Keychain item to read the session in memory. | Included monthly budget, Auto, API and optional on-demand spend, depending on the endpoint | Refresh manually, then approve the system Keychain prompt. Re-sign into Cursor when the session expires. |
 | Claude | `~/.claude/.credentials.json`, `~/.config/claude/credentials.json`, or Claude Code credentials in Keychain | Subscription OAuth usage windows, commonly five hours and seven days | Run Claude Code's login flow again, then refresh. Keychain may ask for permission. An API key alone does not provide these windows. |
+| Google AI | Antigravity CLI (`agy usage --json`, discovered from `AGY_PATH`, `PATH`, or `/Applications/Gemini.app/Contents/Helpers/agy`), falling back to Gemini CLI (`~/.gemini/oauth_creds.json`) | Antigravity / Google AI subscription quota groups (5-hour and weekly Gemini and third-party model windows, plus AI credits when present) or Gemini CLI Pro/Flash model quotas | Run `agy login` (or `/Applications/Gemini.app/Contents/Helpers/agy login` if `agy` is not on `PATH`), or sign in via Gemini CLI, then refresh. An API key alone does not provide subscription quota windows. |
 
 The app reads existing credentials and sends each token only to its corresponding provider. It does not rotate refresh tokens, write credential files or send conversations. It reads local Codex JSONL logs only as a fallback: events must explicitly match the current account, be no more than 24 hours old, and have a valid event timestamp. Many logs have no account metadata and are intentionally ignored. A local reading is an estimate from a previous event and does not trigger quota alerts.
 
@@ -89,7 +90,7 @@ Automated tests verify data and scheduling behavior. Multiple displays, Arabic l
 
 ### 功能与数据状态
 
-- 分别启用 ChatGPT、Cursor 和 Claude，手动刷新也遵循开关。暂停后，弹窗保留最后读数，菜单栏隐藏该服务的额度指示。
+- 分别启用 ChatGPT、Cursor、Claude 和 Google AI，手动刷新也遵循开关。暂停后，弹窗保留最后读数，菜单栏隐藏该服务的额度指示。
 - ChatGPT 主额度按明确路径解析，附加模型额度单独保留，可在图形槽位中选择。
 - 弹窗区分“官网数据”“历史读数”“本机记录”“暂无可用数据”和“已暂停更新”，展示采集时间，并在失败后展示最后尝试时间和错误。文字中的 `~` 表示历史或本地读数，`?` 表示没有读数。虚线图形表示暂无可用比例，不等同于额度耗尽。无上限金额在独立环中显示 `$`。
 - Cursor 在 Auto 与 API 分开计量时，月额度是这两份用量的合计；只有设置了额外用量上限时，才会把额外用量算进去。否则月额度优先采用包含金额。Auto 和 API 仍分别显示。无上限消费显示金额，不参与剩余额度选择和百分比绘图。
@@ -117,7 +118,7 @@ xattr -dr com.apple.quarantine /Applications/MacTokenGauge.app
 
 ### 接入前提与隐私
 
-ChatGPT 读取 `CODEX_HOME` 下的 `auth.json`，默认位于 `~/.codex`，展示接口返回的订阅 Codex 额度。Cursor 读取其 `globalStorage` 下的 `state.vscdb`。如果登录记录已加密，手动刷新后在 macOS 提示中授权访问 Cursor Safe Storage，MacTokenGauge 会在内存中读取会话。会话过期时，请在 Cursor 中重新登录。Claude 读取 Claude Code 的本地凭据文件或钥匙串中的登录，需要订阅 OAuth 登录。单独的 API Key 不能提供订阅额度窗口。登录缺失或过期时，请在对应客户端重新登录，再刷新。
+ChatGPT 读取 `CODEX_HOME` 下的 `auth.json`，默认位于 `~/.codex`，展示接口返回的订阅 Codex 额度。Cursor 读取其 `globalStorage` 下的 `state.vscdb`。如果登录记录已加密，手动刷新后在 macOS 提示中授权访问 Cursor Safe Storage，MacTokenGauge 会在内存中读取会话。会话过期时，请在 Cursor 中重新登录。Claude 读取 Claude Code 的本地凭据文件或钥匙串中的登录，需要订阅 OAuth 登录。Google AI 优先调用 Antigravity CLI（`agy usage --json`，自动查找 `AGY_PATH`、`PATH` 或 `/Applications/Gemini.app/Contents/Helpers/agy`），未登录或未安装时自动回退到 Gemini CLI（`~/.gemini/oauth_creds.json`）。单独的 API Key 不能提供订阅额度窗口。登录缺失或过期时，请在对应客户端重新登录，再刷新。
 
 应用仅将令牌发给对应服务，不轮换刷新令牌，不修改凭据文件，不发送对话内容。本地 Codex 日志仅作为回退：事件必须明确匹配当前账户，时间有效，且不超过 24 小时。不含账户元数据的日志会被忽略。本机记录代表过去某一时刻的额度，不触发实时额度通知。
 

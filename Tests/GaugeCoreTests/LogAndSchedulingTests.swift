@@ -120,9 +120,10 @@ final class LogAndSchedulingTests: XCTestCase {
             await calls.record(id)
             return self.account(id)
         })
-        monitor.accounts = [account("chatgpt"), account("cursor"), account("claude")]
+        monitor.accounts = [account("chatgpt"), account("cursor"), account("claude"), account("google")]
         monitor.cursorEnabled = false
         monitor.claudeEnabled = false
+        monitor.googleEnabled = false
         monitor.providersChanged()
         XCTAssertEqual(monitor.accounts[1].state, .paused)
         monitor.reload(userInitiated: true)
@@ -172,6 +173,7 @@ final class LogAndSchedulingTests: XCTestCase {
         })
         monitor.cursorEnabled = false
         monitor.claudeEnabled = false
+        monitor.googleEnabled = false
         monitor.providersChanged()
         monitor.reload(userInitiated: true)
         while await gate.count == 0 { await Task.yield() }
@@ -197,6 +199,7 @@ final class LogAndSchedulingTests: XCTestCase {
         monitor.accounts[0] = old
         monitor.cursorEnabled = false
         monitor.claudeEnabled = false
+        monitor.googleEnabled = false
         monitor.providersChanged()
         monitor.reload(userInitiated: true)
         await monitor.waitForRefresh()

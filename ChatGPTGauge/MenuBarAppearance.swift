@@ -63,6 +63,12 @@ struct BarTarget: Identifiable, Hashable {
         BarTarget(id: "claude.seven_day", title: "Claude · 7 天"),
         BarTarget(id: "claude.seven_day_opus", title: "Claude · Opus 每周"),
         BarTarget(id: "claude.seven_day_sonnet", title: "Claude · Sonnet 每周"),
+        BarTarget(id: "google.gemini-5h", title: "Google AI · Gemini 5 小时"),
+        BarTarget(id: "google.gemini-weekly", title: "Google AI · Gemini 7 天"),
+        BarTarget(id: "google.3p-5h", title: "Google AI · Claude/GPT 5 小时"),
+        BarTarget(id: "google.3p-weekly", title: "Google AI · Claude/GPT 7 天"),
+        BarTarget(id: "google.gemini-pro", title: "Google AI · Gemini Pro"),
+        BarTarget(id: "google.gemini-flash", title: "Google AI · Gemini Flash"),
         BarTarget(id: "battery", title: "本机电量")
     ]
 
